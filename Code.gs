@@ -663,7 +663,7 @@ function buildEmailHTML(title, bodyLines, statusColor){
     + body
     + '</div>'
     + '<div style="background:#f4f6f5;padding:16px;text-align:center;color:#999;font-size:12px">'
-    + 'هذه رسالة تلقائية من منصة دعم الحوافز — مجموعة بحرة للكهرباء</div>'
+    + 'هذه رسالة تلقائية من منصة دعم الحوافز — مجموعة بحرة إلكتريك</div>'
     + '</div></div>';
 }
 
@@ -937,7 +937,7 @@ function aiChat(p, key){
   const question = (p.question||"").toString().trim();
   if(!question) return { ok:false, error:"الرجاء كتابة سؤال" };
   const ctx = p.context ? "\nسياق:\n"+JSON.stringify(p.context).substring(0,2000) : "";
-  const prompt = `أنت "مساعد بحرة الذكي" لمنصة دعم حوافز الصادرات في مجموعة بحرة للكهرباء. أجب بالعربية باختصار (≤5 أسطر).
+  const prompt = `أنت "مساعد بحرة الذكي" لمنصة دعم حوافز الصادرات في مجموعة بحرة إلكتريك. أجب بالعربية باختصار (≤5 أسطر).
 الخدمات: المعارض، الاستشارات، الدعم القانوني، التجارة الإلكترونية، تسجيل المنتجات، الدعم اللغوي، التخصيص، التدريب، التسويق، زيارة المشتري.
 المراحل: تم الإرسال ← قبول مبدئي ← تحت الدراسة ← تم الصرف (أو معالجة يدوية).${ctx}
 
@@ -1265,7 +1265,7 @@ function notifyChallengeReceipt(item){
     "رقم الطلب: " + item.refNo + "\n" +
     "حالة الطلب: تم الاستلام\n\n" +
     "سيتم إشعاركم بأي تحديث يطرأ على الطلب.\n\n" +
-    "مع التحية،\nإدارة العلاقات الحكومية — مجموعة بحرة للكهرباء";
+    "مع التحية،\nإدارة العلاقات الحكومية — مجموعة بحرة إلكتريك";
 
   const htmlBody =
     '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden">' +
@@ -1280,7 +1280,7 @@ function notifyChallengeReceipt(item){
           '<div><strong>حالة الطلب:</strong> تم الاستلام</div>' +
         '</div>' +
         '<p>سيتم إشعاركم بأي تحديث يطرأ على الطلب.</p>' +
-        '<p style="color:#64748b;font-size:12px;margin-bottom:0">إدارة العلاقات الحكومية — مجموعة بحرة للكهرباء</p>' +
+        '<p style="color:#64748b;font-size:12px;margin-bottom:0">إدارة العلاقات الحكومية — مجموعة بحرة إلكتريك</p>' +
       '</div>' +
     '</div>';
 
@@ -1295,7 +1295,7 @@ function notifyChallengeUpdate(item, stageAr, lastUpdateNote){
     "رقم الطلب: " + item.refNo + "\n" +
     "الحالة الجديدة: " + stageAr + "\n" +
     "آخر تحديث: " + lastUpdateNote + "\n\n" +
-    "مع التحية،\nإدارة العلاقات الحكومية — مجموعة بحرة للكهرباء";
+    "مع التحية،\nإدارة العلاقات الحكومية — مجموعة بحرة إلكتريك";
 
   const htmlBody =
     '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden">' +
@@ -1310,7 +1310,7 @@ function notifyChallengeUpdate(item, stageAr, lastUpdateNote){
           '<div><strong>الحالة الجديدة:</strong> ' + stageAr + '</div>' +
           '<div><strong>آخر تحديث:</strong> ' + lastUpdateNote + '</div>' +
         '</div>' +
-        '<p style="color:#64748b;font-size:12px;margin-bottom:0">إدارة العلاقات الحكومية — مجموعة بحرة للكهرباء</p>' +
+        '<p style="color:#64748b;font-size:12px;margin-bottom:0">إدارة العلاقات الحكومية — مجموعة بحرة إلكتريك</p>' +
       '</div>' +
     '</div>';
 

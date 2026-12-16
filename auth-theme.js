@@ -385,7 +385,7 @@ function applyOccasion(force){
   if(ribbon){ ribbon.classList.remove("occasion"); ribbon.style.removeProperty("--occ-ribbon"); ribbon.style.removeProperty("--occ-accent"); }
   const grTxt=document.getElementById("grTxt"), grEm=document.getElementById("grEmblem");
   if(!occ){
-    if(grTxt) grTxt.textContent="منصة بحرة للكهرباء · نظام موحّد لخدمات دعم الحوافز والصادرات";
+    if(grTxt) grTxt.textContent="منصة بحرة إلكتريك · نظام موحّد لخدمات دعم الحوافز والصادرات";
     if(grEm) grEm.textContent="🏛️";
     return;
   }

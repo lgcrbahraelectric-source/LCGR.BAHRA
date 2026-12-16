@@ -1276,7 +1276,7 @@ function printMyReport(){
   </style></head><body>
   <div class="head">
     <h1>تقرير طلبات الحوافز</h1>
-    <p>مجموعة بحرة للكهرباء — هيئة تنمية الصادرات</p>
+    <p>مجموعة بحرة إلكتريك — هيئة تنمية الصادرات</p>
     <p><b>منشئ الطلبات:</b> ${esc(STATE.user)} &nbsp;|&nbsp; <b>التاريخ:</b> ${now}</p>
   </div>
   <div class="cards">
