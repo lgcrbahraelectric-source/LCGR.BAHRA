@@ -533,43 +533,87 @@ function fmtDMY(val){
   return s;
 }
 
+
+/* ============ اكتشاف مواقع الأعمدة تلقائياً حسب رأس الجدول (يدعم 19 أو 20 عموداً) ============ */
+function buildColMap(headerRow){
+  const h = (headerRow || []).map(x => normalizeAr(x));
+  const find = (kws, fallback) => {
+    for(let i = 0; i < h.length; i++){
+      for(let j = 0; j < kws.length; j++){
+        if(h[i] && h[i].indexOf(normalizeAr(kws[j])) > -1) return i;
+      }
+    }
+    return fallback;
+  };
+  const hasCurrency = h.some(x => x.indexOf(normalizeAr("العملة")) > -1 || x.indexOf(normalizeAr("عمله")) > -1);
+  const shift = hasCurrency ? 0 : -1;
+  return {
+    len:         Math.max(h.length, hasCurrency ? 20 : 19),
+    hasCurrency: hasCurrency,
+    seq:         0,
+    refNo:       find(["الرقم الداخلي","رقم داخلي"], 1),
+    ministryRef: find(["رقم الوزارة","رقم الوزاره"], 2),
+    code:        find(["كود الخدمة","كود الخدمه"], 3),
+    serviceName: find(["اسم الخدمة","اسم الخدمه"], 4),
+    supportType: find(["نوع الدعم"], 5),
+    applicant:   find(["مقدم الطلب"], 6),
+    company:     find(["الشركة","الشركه"], 7),
+    country:     find(["الدولة","الدوله"], 8),
+    entityName:  find(["اسم المعرض","المعرض/الجهة","الجهة"], 9),
+    priceOffer:  find(["عرض السعر"], 10),
+    currency:    hasCurrency ? find(["نوع العملة","العملة"], 11) : -1,
+    claimAmount: find(["مبلغ المطالبة","مبلغ المطالبه"], 12 + shift),
+    disbursed:   find(["مبلغ الصرف"], 13 + shift),
+    status:      find(["حالة الطلب","حاله الطلب"], 14 + shift),
+    date:        find(["تاريخ الطلب"], 15 + shift),
+    endDate:     find(["تاريخ انتهاء","انتهاء الخدمة"], 16 + shift),
+    note:        find(["الملاحظات","ملاحظات"], 17 + shift),
+    fileName:    find(["المرفقات","مرفقات"], 18 + shift),
+    extra:       find(["بيانات إضافية","بيانات اضافيه"], 19 + shift)
+  };
+}
+
 function addRequest(req){
   const sh = getSheet();
   const allValues = sh.getDataRange().getValues();
-  const dataRows = allValues.filter((r,i) => i > 0 && (r[1]||"").toString().trim() !== "");
+  const col = buildColMap(allValues[0] || HEADERS);
+  const dataRows = allValues.filter((r,i) => i > 0 && r.some((c,idx) => idx > 0 && String(c||"").trim() !== ""));
   const seq = dataRows.length + 1;
-  const writeRow = dataRows.length + 2;
+  const writeRow = allValues.length + 1;
   const f = Object.assign({}, req.fields || {});
   const statusEn = req.status || "submitted";
   const reqDate = req.date || todayISO();
   if(!f.stageDates) f.stageDates = {};
   if(!f.stageDates[statusEn]) f.stageDates[statusEn] = reqDate;
+  if(req.currency || f.currency) f.currency = req.currency || f.currency;
 
   const entityName = f.supporting_entity || f.exhibition_name || f.event_name || f.service_name ||
                      f.training_name || f.platform_name || f.product_name ||
                      f.law_firm || f.provider_name || "";
-  const rowData = [
-    seq,                                                          // A(1)  م
-    sanitizeCell(req.refNo),                                      // B(2)  الرقم الداخلي
-    sanitizeCell(req.ministryRef),                                // C(3)  رقم الوزارة
-    sanitizeCell(req.code),                                       // D(4)  كود الخدمة
-    sanitizeCell(req.serviceName),                                // E(5)  اسم الخدمة
-    sanitizeCell(req.supportType||f.support_type),                // F(6)  نوع الدعم
-    sanitizeCell(req.applicant),                                  // G(7)  مقدم الطلب
-    sanitizeCell(req.company),                                    // H(8)  الشركة
-    sanitizeCell(req.country),                                    // I(9)  الدولة
-    sanitizeCell(entityName),                                     // J(10) اسم المعرض/الجهة
-    toNum(req.priceOffer!=null?req.priceOffer:req.amount),        // K(11) عرض السعر
-    sanitizeCell(req.currency||f.currency||"ريال سعودي (SAR)"),   // L(12) نوع العملة
-    toNum(req.claimAmount),                                       // M(13) مبلغ المطالبة
-    toNum(req.disbursed),                                         // N(14) مبلغ الصرف
-    STATUS_EN2AR[statusEn] || "تم إرسال الطلب للصادرات لأخذ الموافقة", // O(15) حالة الطلب
-    reqDate,                                                      // P(16) تاريخ الطلب
-    sanitizeCell(f.end_date),                                     // Q(17) تاريخ انتهاء الخدمة
-    sanitizeCell(req.note),                                       // R(18) الملاحظات
-    sanitizeCell(req.fileName),                                   // S(19) المرفقات
-    JSON.stringify(f)                                             // T(20) بيانات إضافية
-  ];
+
+  const rowData = new Array(col.len).fill("");
+  const put = (idx, val) => { if(idx >= 0 && idx < rowData.length) rowData[idx] = val; };
+  put(col.seq,         seq);
+  put(col.refNo,       sanitizeCell(req.refNo));
+  put(col.ministryRef, sanitizeCell(req.ministryRef));
+  put(col.code,        sanitizeCell(req.code));
+  put(col.serviceName, sanitizeCell(req.serviceName));
+  put(col.supportType, sanitizeCell(req.supportType||f.support_type));
+  put(col.applicant,   sanitizeCell(req.applicant));
+  put(col.company,     sanitizeCell(req.company));
+  put(col.country,     sanitizeCell(req.country));
+  put(col.entityName,  sanitizeCell(entityName));
+  put(col.priceOffer,  toNum(req.priceOffer!=null?req.priceOffer:req.amount));
+  if(col.currency >= 0) put(col.currency, sanitizeCell(req.currency||f.currency||"ريال سعودي (SAR)"));
+  put(col.claimAmount, toNum(req.claimAmount));
+  put(col.disbursed,   toNum(req.disbursed));
+  put(col.status,      STATUS_EN2AR[statusEn] || "تم إرسال الطلب للصادرات لأخذ الموافقة");
+  put(col.date,        reqDate);
+  put(col.endDate,     sanitizeCell(f.end_date));
+  put(col.note,        sanitizeCell(req.note));
+  put(col.fileName,    sanitizeCell(req.fileName));
+  put(col.extra,       JSON.stringify(f));
+
   sh.getRange(writeRow, 1, 1, rowData.length).setValues([rowData]);
   notifyStatusChange(req.applicant, req.refNo, req.serviceName, statusEn);
   notifyStaffNewRequest(req.applicant, req.refNo, req.serviceName, req.company);
@@ -580,44 +624,51 @@ function listRequests(){
   const sh = getSheet();
   const values = sh.getDataRange().getValues();
   if(values.length < 2) return { ok:true, data:[] };
-  const data = values.slice(1)
-    .filter(r => r[1] !== "" && r[1] !== null && r[1] !== undefined)
-    .map(r => {
-      const fields = safeParse(r[19]);   // T(20) بيانات إضافية
-      if(!fields.end_date && r[16]) fields.end_date = r[16];
-      const priceOffer = toNum(r[10]);   // K(11) عرض السعر
-      const currency   = (r[11]||"ريال سعودي").toString().trim(); // L(12) نوع العملة
-      const claimAmt   = toNum(r[12]);   // M(13) مبلغ المطالبة
-      const disbAmt    = toNum(r[13]);   // N(14) مبلغ الصرف
-      return {
-        id:          "ROW-" + r[0],
-        refNo:       r[1],
-        ministryRef: r[2] || fields.ministryRef||"",
-        code:        r[3],
-        serviceName: r[4],
-        supportType: (r[5]||"").toString().trim(),
-        applicant:   r[6],
-        company:     r[7],
-        country:     r[8],
-        entityName:  r[9],
-        priceOffer:  priceOffer,
-        claimAmount: claimAmt,
-        disbursed:   disbAmt,
-        amount:      priceOffer,
-        currency:    currency,
-        status:      arToStatus(r[14]),               // O(15) حالة الطلب
-        statusRaw:   (r[14]||"").toString().trim(),
-        date:        r[15],                           // P(16) تاريخ الطلب
-        endDate:     r[16] || fields.end_date || "",  // Q(17) تاريخ انتهاء الخدمة
-        note:        r[17],                           // R(18) الملاحظات
-        fileName:    r[18],                           // S(19) المرفقات
-        serviceId:   codeToServiceId(r[3]),
-        fileLinks:   fields._fileLinks || [],
-        completion:  fields.completion || null,
-        reviewer:    fields.reviewer || "",
-        fields:      fields
-      };
+  const col = buildColMap(values[0]);
+  const get = (r, idx) => (idx >= 0 && idx < r.length) ? r[idx] : "";
+  const data = [];
+  for(let i = 1; i < values.length; i++){
+    const r = values[i];
+    const hasContent = r.some((c, idx) => idx > 0 && c !== "" && c !== null && c !== undefined && String(c).trim() !== "");
+    if(!hasContent) continue;
+    const fields = safeParse(get(r, col.extra));
+    const endRaw = get(r, col.endDate);
+    if(!fields.end_date && endRaw) fields.end_date = endRaw;
+    const priceOffer = toNum(get(r, col.priceOffer));
+    const currency   = (col.currency >= 0 ? String(get(r, col.currency)||"") : String(fields.currency||"")).trim() || "ريال سعودي (SAR)";
+    const claimAmt   = toNum(get(r, col.claimAmount));
+    const disbAmt    = toNum(get(r, col.disbursed));
+    const statusRaw  = String(get(r, col.status)||"").trim();
+    const refVal     = String(get(r, col.refNo)||"").trim() || String(get(r, col.ministryRef)||"").trim() || ("ROW-" + (get(r, col.seq) || i));
+    data.push({
+      id:          "ROW-" + (get(r, col.seq) || i),
+      refNo:       refVal,
+      ministryRef: get(r, col.ministryRef) || fields.ministryRef || "",
+      code:        get(r, col.code),
+      serviceName: get(r, col.serviceName),
+      supportType: String(get(r, col.supportType)||"").trim(),
+      applicant:   get(r, col.applicant),
+      company:     get(r, col.company),
+      country:     get(r, col.country),
+      entityName:  get(r, col.entityName),
+      priceOffer:  priceOffer,
+      claimAmount: claimAmt,
+      disbursed:   disbAmt,
+      amount:      priceOffer,
+      currency:    currency,
+      status:      arToStatus(statusRaw),
+      statusRaw:   statusRaw,
+      date:        get(r, col.date),
+      endDate:     endRaw || fields.end_date || "",
+      note:        get(r, col.note),
+      fileName:    get(r, col.fileName),
+      serviceId:   codeToServiceId(get(r, col.code)),
+      fileLinks:   fields._fileLinks || [],
+      completion:  fields.completion || null,
+      reviewer:    fields.reviewer || "",
+      fields:      fields
     });
+  }
   return { ok:true, data:data };
 }
 
@@ -821,20 +872,26 @@ function setupClaimDeadlineReminders(){
 function editRequest(p){
   const sh = getSheet();
   const values = sh.getDataRange().getValues();
+  if(values.length < 2) return { ok:false, error:"الشيت فارغ" };
+  const col = buildColMap(values[0]);
+  const targetRef = String(p.refNo || "").trim();
   for(let i=1; i<values.length; i++){
-    if(String(values[i][1]) === String(p.refNo)){
+    const rowRef = String(values[i][col.refNo] || "").trim() || String(values[i][col.ministryRef] || "").trim() || ("ROW-" + (values[i][col.seq] || i));
+    if(rowRef === targetRef){
       const row = i+1;
-      if(p.company!=null && p.company!=="")         sh.getRange(row, 8).setValue(sanitizeCell(p.company));      // H(8) الشركة
-      if(p.supportType!=null && p.supportType!=="") sh.getRange(row, 6).setValue(sanitizeCell(p.supportType));  // F(6) نوع الدعم
-      if(p.priceOffer!=null && p.priceOffer!=="")   sh.getRange(row, 11).setValue(toNum(p.priceOffer));         // K(11) عرض السعر
-      if(p.currency!=null && p.currency!=="")       sh.getRange(row, 12).setValue(sanitizeCell(p.currency));    // L(12) نوع العملة
-      if(p.claimAmount!=null && p.claimAmount!=="") sh.getRange(row, 13).setValue(toNum(p.claimAmount));        // M(13) مبلغ المطالبة
-      if(p.disbursed!=null && p.disbursed!=="")     sh.getRange(row, 14).setValue(toNum(p.disbursed));          // N(14) مبلغ الصرف
-      if(p.fields && p.fields.end_date)             sh.getRange(row, 17).setValue(sanitizeCell(p.fields.end_date)); // Q(17) تاريخ الانتهاء
-      if(p.fileName)                                sh.getRange(row, 19).setValue(sanitizeCell(p.fileName));    // S(19) المرفقات
-      const existing = safeParse(values[i][19]);
+      const set = (idx, val) => { if(idx >= 0) sh.getRange(row, idx + 1).setValue(val); };
+      if(p.company!=null && p.company!=="")         set(col.company,     sanitizeCell(p.company));
+      if(p.supportType!=null && p.supportType!=="") set(col.supportType, sanitizeCell(p.supportType));
+      if(p.priceOffer!=null && p.priceOffer!=="")   set(col.priceOffer,  toNum(p.priceOffer));
+      if(p.currency!=null && p.currency!=="" && col.currency >= 0) set(col.currency, sanitizeCell(p.currency));
+      if(p.claimAmount!=null && p.claimAmount!=="") set(col.claimAmount, toNum(p.claimAmount));
+      if(p.disbursed!=null && p.disbursed!=="")     set(col.disbursed,   toNum(p.disbursed));
+      if(p.fields && p.fields.end_date)             set(col.endDate,     sanitizeCell(p.fields.end_date));
+      if(p.fileName)                                set(col.fileName,    sanitizeCell(p.fileName));
+      const existing = safeParse(col.extra >= 0 ? values[i][col.extra] : "");
       const merged = Object.assign({}, existing, p.fields||{});
-      sh.getRange(row, 20).setValue(JSON.stringify(merged));                                                    // T(20) بيانات إضافية
+      if(p.currency) merged.currency = p.currency;
+      set(col.extra, JSON.stringify(merged));
       return { ok:true, refNo:p.refNo, edited:true };
     }
   }
@@ -844,25 +901,30 @@ function editRequest(p){
 function updateStatus(p){
   const sh = getSheet();
   const values = sh.getDataRange().getValues();
+  if(values.length < 2) return { ok:false, error:"الشيت فارغ" };
+  const col = buildColMap(values[0]);
+  const targetRef = String(p.refNo || "").trim();
   for(let i=1; i<values.length; i++){
-    if(String(values[i][1]) === String(p.refNo)){
+    const rowRef = String(values[i][col.refNo] || "").trim() || String(values[i][col.ministryRef] || "").trim() || ("ROW-" + (values[i][col.seq] || i));
+    if(rowRef === targetRef){
       const row = i+1;
-      sh.getRange(row, 15).setValue(STATUS_EN2AR[p.status] || p.status || ""); // O(15) حالة الطلب
-      if(p.note !== undefined) sh.getRange(row, 18).setValue(sanitizeCell(p.note || "")); // R(18) الملاحظات (تم إصلاح العمود من 17 إلى 18)
-      if(p.ministryRef)        sh.getRange(row, 3).setValue(sanitizeCell(p.ministryRef)); // C(3) رقم الوزارة
-      if(p.claimAmount!=null)  sh.getRange(row, 13).setValue(toNum(p.claimAmount));       // M(13) مبلغ المطالبة
-      if(p.disbursed!=null)    sh.getRange(row, 14).setValue(toNum(p.disbursed));         // N(14) مبلغ الصرف (تم إصلاح العمود من 13 إلى 14)
+      const set = (idx, val) => { if(idx >= 0) sh.getRange(row, idx + 1).setValue(val); };
+      set(col.status, STATUS_EN2AR[p.status] || p.status || "");
+      if(p.note !== undefined) set(col.note, sanitizeCell(p.note || ""));
+      if(p.ministryRef)        set(col.ministryRef, sanitizeCell(p.ministryRef));
+      if(p.claimAmount!=null)  set(col.claimAmount, toNum(p.claimAmount));
+      if(p.disbursed!=null)    set(col.disbursed, toNum(p.disbursed));
 
-      const existing = safeParse(values[i][19]);
+      const existing = safeParse(col.extra >= 0 ? values[i][col.extra] : "");
       if(p.ministryRef) existing.ministryRef = p.ministryRef;
       if(p.completion)  existing.completion  = p.completion;
       if(p.reviewer)    existing.reviewer    = p.reviewer;
       if(!existing.stageDates) existing.stageDates = {};
       if(p.status) existing.stageDates[p.status] = todayISO();
-      sh.getRange(row, 20).setValue(JSON.stringify(existing));
+      set(col.extra, JSON.stringify(existing));
 
-      var applicant = (values[i][6]||"").toString();
-      var serviceName = (values[i][4]||"").toString();
+      var applicant = String(col.applicant >= 0 ? (values[i][col.applicant]||"") : "");
+      var serviceName = String(col.serviceName >= 0 ? (values[i][col.serviceName]||"") : "");
       notifyStatusChange(applicant, p.refNo, serviceName, p.status, p.note || "");
       return { ok:true, updated:true };
     }

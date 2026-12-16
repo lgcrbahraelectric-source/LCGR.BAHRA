@@ -4,7 +4,7 @@
 
 /* ===== إعدادات ربط Google Sheets ===== */
 // ضع هنا رابط الـ Web App بعد نشر Apps Script (انظر التعليمات)
-const SHEET_API = "https://script.google.com/macros/s/AKfycbxe_XGg0ovZlyhuWxHT41XpfnQsZH4pEgwixKvORbWA_6eKA5Cfr7vUpZCruUdmDsX-iQ/exec";
+const SHEET_API = "https://script.google.com/macros/s/AKfycbx6pKCYP_bVNccT9QIuZg087sBFQ6DL8wvcp854JXdsOZhaBrggWAT6wymGXR6Wn9Qw2g/exec";
 // إعدادات Cloudinary لرفع الملفات
 const CLOUDINARY_CLOUD = "k0azlosx";
 const CLOUDINARY_PRESET = "bahra_incentives";
