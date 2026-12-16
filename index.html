@@ -440,6 +440,20 @@
 .ch-empty{padding:28px;text-align:center;color:var(--bh-muted);font-size:.92rem}
 .ch-empty-sm{padding:10px;color:var(--bh-muted);font-size:.84rem}
 
+
+/* تنسيق نظيف ومرتّب داخل مودال تفاصيل التحدي */
+#chDetailOverlay .ch-admin-update-box{padding:20px 22px;border-radius:14px}
+#chDetailOverlay .ch-admin-update-box .field{margin-bottom:14px}
+#chDetailOverlay .ch-admin-update-box .field label{display:block;font-size:.82rem;font-weight:700;margin-bottom:6px}
+#chDetailOverlay .ch-admin-update-box select,
+#chDetailOverlay .ch-admin-update-box input[type="text"],
+#chDetailOverlay .ch-admin-update-box input[type="date"],
+#chDetailOverlay .ch-admin-update-box input:not([type]),
+#chDetailOverlay .ch-admin-update-box textarea{
+  width:100%;padding:10px 13px;border-radius:10px;border:1.5px solid #d5deec;background:#fff;
+  font-family:inherit;font-size:.88rem;box-sizing:border-box;
+}
+
 </style>
 </head>
 <body>
@@ -1618,12 +1632,15 @@
 
 <!-- مودال تفاصيل وتحديث التحدي الحكومي -->
 <div class="overlay" id="chDetailOverlay" onclick="if(event.target===this)closeChallengeDetail()">
-  <div class="modal" style="max-width:780px">
-    <div class="m-head">
-      <h2 id="chDetailTitle">تفاصيل التحدي</h2>
-      <button class="m-close" onclick="closeChallengeDetail()">✕</button>
+  <div class="modal" style="max-width:820px;width:94%">
+    <div class="modal-head">
+      <div class="ti">
+        <h2 id="chDetailTitle">تفاصيل التحدي</h2>
+        <p id="chDetailSub">إدارة العلاقات الحكومية · متابعة وتحديث حالة الطلب</p>
+      </div>
+      <button class="close-x" onclick="closeChallengeDetail()">✕</button>
     </div>
-    <div class="m-body" id="chDetailBody"></div>
+    <div class="modal-body" id="chDetailBody" style="padding:24px 26px;max-height:78vh;overflow-y:auto"></div>
   </div>
 </div>
 
@@ -1634,7 +1651,7 @@
 <script src="services.js"></script>
 <script src="state.js"></script>
 <script src="i18n.js"></script>
-<script src="auth-theme.js?v=20261216_7"></script>
+<script src="auth-theme.js?v=20261216_12"></script>
 <script src="form-incentives.js"></script>
 <script src="requests.js"></script>
 <script src="users.js"></script>
@@ -1642,7 +1659,7 @@
 <script src="ai.js"></script>
 <script src="api-sync.js"></script>
 <script src="licenses.js"></script>
-<script src="challenges.js?v=20261216_10"></script>
+<script src="challenges.js?v=20261216_13"></script>
 <script src="init.js"></script>
 </body>
 </html>

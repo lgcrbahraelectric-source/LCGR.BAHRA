@@ -21,11 +21,11 @@ function init(){
   // جلسة محفوظة → دخول مباشر، وإلا صفحة تسجيل الدخول
   loadRequests();
   const sess=getLS("ed_session");
-  const wantsChallenges=(window.location.hash||"").toLowerCase()==="#challenges";
+  const initRoute=hashToRoute(window.location.hash);
   if(sess){ try{const s=JSON.parse(sess); STATE.user=s.user; STATE.role=s.role; STATE.selectedRole=s.role; enterApp();}catch(e){showLogin();} }
   else showLogin();
-  if(wantsChallenges && typeof openPublicChallenges==="function"){ openPublicChallenges("submit"); }
-  window.addEventListener("hashchange", ()=>{ if((window.location.hash||"").toLowerCase()==="#challenges" && typeof openPublicChallenges==="function") openPublicChallenges("submit"); });
+  if(initRoute.kind==="public_ch" && typeof openPublicChallenges==="function"){ openPublicChallenges(initRoute.tab, true); }
+  window.addEventListener("hashchange", applyCurrentHash);
 }
 
 /* تخزين بسيط في الذاكرة (بديل localStorage للبيئة) */
@@ -156,7 +156,11 @@ function enterApp(){
   document.getElementById("adminLabel").style.display=isAdmin?"":"none";
   // إظهار زر المساعد الذكي
   document.getElementById("aiChatFab").style.display="flex";
-  renderServices(); renderHome(); nav("home");
+  renderServices(); renderHome();
+  const _ir=hashToRoute(window.location.hash);
+  const _admPages=["admin","users","reports","licenses","challenges"];
+  const _startPg=(_ir.kind==="app" && (!_admPages.includes(_ir.page)||isAdmin))?_ir.page:"home";
+  nav(_startPg, true);
   // جلب البيانات من Google Sheet
   if(!SHEET_API.includes("PUT_YOUR")){
     fetchFromSheet();
@@ -169,7 +173,72 @@ function enterApp(){
 /* ============================================================
    التنقل
    ============================================================ */
-function nav(page){
+
+/* ============================================================
+   نظام الروابط والتنقل بالمتصفح (Hash Routing + Back/Forward)
+   ============================================================ */
+const ROUTE_TITLES = {
+  home:             "الرئيسية | منصة بحرة إلكتريك",
+  services:         "الخدمات | منصة بحرة إلكتريك",
+  myrequests:       "طلباتي | منصة بحرة إلكتريك",
+  admin:            "مركز التحكم | منصة بحرة إلكتريك",
+  users:            "المستخدمون | منصة بحرة إلكتريك",
+  reports:          "التقارير و KPI | منصة بحرة إلكتريك",
+  licenses:         "التراخيص | منصة بحرة إلكتريك",
+  challenges:       "تحديات الجهات الحكومية | منصة بحرة إلكتريك"
+};
+const VALID_APP_PAGES = ["home","services","myrequests","admin","users","reports","licenses","challenges"];
+let _fromHashEvent = false;
+
+function pageToHash(page){
+  return page === "challenges" ? "#challenges-admin" : ("#" + page);
+}
+function hashToRoute(rawHash){
+  const h = (rawHash || "").replace(/^#/, "").trim().toLowerCase();
+  if(!h) return { kind:"default" };
+  if(h === "challenges" || h === "challenges-submit") return { kind:"public_ch", tab:"submit" };
+  if(h === "challenges-track") return { kind:"public_ch", tab:"track" };
+  if(h === "challenges-admin") return { kind:"app", page:"challenges" };
+  if(VALID_APP_PAGES.includes(h)) return { kind:"app", page:h };
+  return { kind:"default" };
+}
+function applyCurrentHash(){
+  const r = hashToRoute(window.location.hash);
+  _fromHashEvent = true;
+  try{
+    if(r.kind === "public_ch"){
+      if(typeof openPublicChallenges === "function") openPublicChallenges(r.tab, true);
+      return;
+    }
+    // إغلاق البوابة العامة إن كانت مفتوحة
+    const pubScr = document.getElementById("publicChallengesScreen");
+    if(pubScr && pubScr.style.display !== "none"){
+      pubScr.style.display = "none";
+    }
+    if(STATE.user){
+      const topbar = document.getElementById("topbar");
+      const shell  = document.getElementById("shell");
+      if(topbar) topbar.style.display = "flex";
+      if(shell)  shell.style.display  = "flex";
+      const targetPage = (r.kind === "app") ? r.page : "home";
+      const isAdmin = STATE.role === "admin" || STATE.role === "reviewer";
+      const adminPages = ["admin","users","reports","licenses","challenges"];
+      nav((adminPages.includes(targetPage) && !isAdmin) ? "home" : targetPage, true);
+    } else {
+      showLogin();
+    }
+  } finally {
+    _fromHashEvent = false;
+  }
+}
+
+function nav(page, skipPush){
+  if(!document.getElementById("page-"+page)) page="home";
+  const targetHash = pageToHash(page);
+  if(!skipPush && !_fromHashEvent && window.location.hash !== targetHash){
+    window.location.hash = targetHash;
+  }
+  document.title = ROUTE_TITLES[page] || "منصة خدمات الصادرات | بحرة إلكتريك";
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById("page-"+page).classList.add("active");
   document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.page===page));

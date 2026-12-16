@@ -108,7 +108,7 @@ function chLoadLocal(){
 /* ============================================================
    فتح وإغلاق البوابة العامة (بدون تسجيل دخول)
    ============================================================ */
-function openPublicChallenges(tab){
+function openPublicChallenges(tab, skipPush){
   const scr = document.getElementById("publicChallengesScreen");
   if(!scr) return;
   const logoEl = document.getElementById("pubChLogo");
@@ -127,24 +127,29 @@ function openPublicChallenges(tab){
   scr.style.display = "flex";
   window.scrollTo(0, 0);
 
-  if(location.hash !== "#challenges"){
-    try{ history.replaceState(null, "", "#challenges"); }catch(e){}
+  const isTrack = tab === "track";
+  const targetHash = isTrack ? "#challenges-track" : "#challenges";
+  document.title = isTrack ? "متابعة حالة طلب | بحرة إلكتريك" : "بوابة تحديات الجهات الحكومية | بحرة إلكتريك";
+  if(!skipPush && location.hash !== targetHash){
+    window.location.hash = targetHash;
   }
-  switchPublicChTab(tab === "track" ? "track" : "submit");
+  switchPublicChTab(isTrack ? "track" : "submit", true);
 }
 
 function closePublicChallenges(){
   const scr = document.getElementById("publicChallengesScreen");
   if(scr) scr.style.display = "none";
-  if(location.hash === "#challenges"){
-    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
-  }
   if(STATE.user){
     const shell = document.getElementById("shell");
     const topbar = document.getElementById("topbar");
     if(shell) shell.style.display = "flex";
     if(topbar) topbar.style.display = "flex";
+    if(typeof nav === "function") nav("home");
   } else {
+    if(location.hash && location.hash !== "#login"){
+      window.location.hash = "";
+    }
+    document.title = "منصة خدمات الصادرات | بحرة إلكتريك";
     showLogin();
   }
 }
@@ -161,7 +166,7 @@ function chPopulatePublicCompanies(){
   });
 }
 
-function switchPublicChTab(tab){
+function switchPublicChTab(tab, skipPush){
   const subPanel = document.getElementById("pubChSubmitPanel");
   const trkPanel = document.getElementById("pubChTrackPanel");
   const btnSub   = document.getElementById("pubChTabSubmit");
@@ -172,6 +177,11 @@ function switchPublicChTab(tab){
   trkPanel.style.display = isTrack ? "block" : "none";
   if(btnSub) btnSub.classList.toggle("active", !isTrack);
   if(btnTrk) btnTrk.classList.toggle("active", isTrack);
+  const targetHash = isTrack ? "#challenges-track" : "#challenges";
+  document.title = isTrack ? "متابعة حالة طلب | بحرة إلكتريك" : "بوابة تحديات الجهات الحكومية | بحرة إلكتريك";
+  if(!skipPush && location.hash !== targetHash){
+    window.location.hash = targetHash;
+  }
 }
 
 function pickChPriority(val, el){
@@ -490,11 +500,10 @@ function renderChallengesAdmin(){
   const kpiEl = document.getElementById("chKpis");
   if(kpiEl){
     kpiEl.innerHTML = `
-      <div class="kpi"><div class="kpi-t">إجمالي التحديات</div><div class="kpi-v">${total}</div></div>
-      <div class="kpi"><div class="kpi-t">الطلبات المفتوحة</div><div class="kpi-v" style="color:#d97706">${open}</div></div>
-      <div class="kpi"><div class="kpi-t">الطلبات المغلقة</div><div class="kpi-v" style="color:#16a34a">${closed}</div></div>
-      <div class="kpi"><div class="kpi-t">عاجلة مفتوحة</div><div class="kpi-v" style="color:#dc2626">${urgent}</div></div>
-      <div class="kpi"><div class="kpi-t">متأخرة (+${CH_OVERDUE_DAYS} أيام)</div><div class="kpi-v" style="color:#b91c1c">${overdue}</div></div>
+      <div class="kpi-card"><div class="ic">🏛️</div><div class="val">${total}</div><div class="lbl">إجمالي التحديات</div></div>
+      <div class="kpi-card b-gold"><div class="ic">⏳</div><div class="val">${open}</div><div class="lbl">الطلبات المفتوحة</div></div>
+      <div class="kpi-card b-blue"><div class="ic">✅</div><div class="val">${closed}</div><div class="lbl">الطلبات المغلقة</div></div>
+      <div class="kpi-card b-red"><div class="ic">⚡</div><div class="val">${urgent}</div><div class="lbl">عاجلة مفتوحة (${overdue} متأخرة)</div></div>
     `;
   }
 
