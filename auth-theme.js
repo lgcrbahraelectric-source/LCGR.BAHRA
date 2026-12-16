@@ -20,8 +20,11 @@ function init(){
   // جلسة محفوظة → دخول مباشر، وإلا صفحة تسجيل الدخول
   loadRequests();
   const sess=getLS("ed_session");
+  const wantsChallenges=(window.location.hash||"").toLowerCase()==="#challenges";
   if(sess){ try{const s=JSON.parse(sess); STATE.user=s.user; STATE.role=s.role; STATE.selectedRole=s.role; enterApp();}catch(e){showLogin();} }
   else showLogin();
+  if(wantsChallenges && typeof openPublicChallenges==="function"){ openPublicChallenges("submit"); }
+  window.addEventListener("hashchange", ()=>{ if((window.location.hash||"").toLowerCase()==="#challenges" && typeof openPublicChallenges==="function") openPublicChallenges("submit"); });
 }
 
 /* تخزين بسيط في الذاكرة (بديل localStorage للبيئة) */
@@ -159,6 +162,7 @@ function enterApp(){
   }
   if(typeof updatePendingBadge==="function") updatePendingBadge();
   if(typeof licInit==="function") licInit();
+  if(isAdmin && typeof loadChallenges==="function") loadChallenges(false);
 }
 
 /* ============================================================
@@ -174,6 +178,7 @@ function nav(page){
   if(page==="users")renderUsers();
   if(page==="reports")renderReports();
   if(page==="licenses"&&typeof renderLicenses==="function")renderLicenses();
+  if(page==="challenges"&&typeof renderChallengesAdmin==="function")renderChallengesAdmin();
   if(window.innerWidth<=900)document.getElementById("sidebar").classList.remove("open");
   window.scrollTo(0,0);
   if(STATE.lang==="en") applyTranslation();
