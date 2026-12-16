@@ -80,7 +80,9 @@ function openPublicChallenges(tab){
 
   const backBtn = document.getElementById("pubChBackBtn");
   if(backBtn){
-    backBtn.textContent = STATE.user ? "← العودة إلى المنصة" : "🔐 دخول الموظفين";
+    const sp = backBtn.querySelector("span");
+    if(sp) sp.textContent = STATE.user ? "العودة إلى المنصة" : "دخول الموظفين";
+    else backBtn.textContent = STATE.user ? "العودة إلى المنصة" : "دخول الموظفين";
   }
 
   const loginScr = document.getElementById("loginScreen");

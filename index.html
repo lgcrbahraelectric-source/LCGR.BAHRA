@@ -47,6 +47,14 @@
         <div class="hero-feat"><div class="hf-ic">⚡</div><span>متابعة فورية لحالة طلباتك</span></div>
         <div class="hero-feat"><div class="hf-ic">📊</div><span>تقارير ومؤشرات أداء شاملة</span></div>
       </div>
+      <div class="hero-ch-card">
+        <div class="hero-ch-head">
+          <span class="hero-ch-ttl">🏛️ بوابة تحديات الجهات الحكومية</span>
+          <span class="hero-ch-pill">بدون تسجيل دخول</span>
+        </div>
+        <p class="hero-ch-sub">للمدراء: ارفع تحدياً جديداً أو تابع حالة طلبك برقم المتابعة مباشرة.</p>
+        <button type="button" class="hero-ch-btn" onclick="openPublicChallenges()">فتح بوابة التحديات ←</button>
+      </div>
     </div>
     <div class="hero-bottom">© مجموعة بحرة للكهرباء</div>
   </div>
@@ -70,125 +78,223 @@
       </div>
       <button class="btn btn-primary" id="loginBtn" style="width:100%;justify-content:center" onclick="doLogin()">دخول →</button>
       <p class="hint" style="margin-top:16px">أدخل بيانات حسابك المسجّل في المنصة.</p>
-      <div class="ch-gateway-box">
-        <div class="ch-gateway-top">
-          <span class="ch-gateway-ttl">🏛️ بوابة تحديات الجهات الحكومية</span>
-          <span class="ch-gateway-pill">بدون تسجيل دخول</span>
-        </div>
-        <p class="ch-gateway-sub">للمدراء: ارفع أي تحدٍّ يواجهكم مع الجهات الحكومية أو تابع حالة طلبك برقم المتابعة مباشرة.</p>
-        <button type="button" class="ch-gateway-btn" onclick="openPublicChallenges()">فتح بوابة التحديات ←</button>
-      </div>
+      <div class="ch-login-divider"><span>أو</span></div>
+      <button type="button" class="ch-login-slim-btn" onclick="openPublicChallenges()">
+        <span>🏛️ بوابة تحديات الجهات الحكومية</span>
+        <span class="ch-slim-tag">بدون دخول</span>
+      </button>
     </div>
   </div>
 </div>
 
 <!-- ========== PUBLIC CHALLENGES PORTAL (بدون تسجيل دخول) ========== -->
 <div id="publicChallengesScreen" style="display:none">
-  <div class="pub-ch-header">
-    <div class="pub-ch-brand">
-      <img id="pubChLogo" src="" alt="بحرة للكهرباء">
-      <div class="pub-ch-brand-txt">
+  <!-- البانر الرسمي العلوي -->
+  <div class="pub-ch-hero">
+    <div class="pub-ch-hero-grid"></div>
+    <div class="pub-ch-hero-inner">
+      <div class="pub-ch-topbar">
+        <div class="pub-ch-brand-pill">
+          <img id="pubChLogo" src="" alt="بحرة للكهرباء">
+          <span class="pub-ch-vsep"></span>
+          <span class="pub-ch-dept-tag">إدارة العلاقات الحكومية</span>
+        </div>
+        <button type="button" class="pub-ch-login-btn" id="pubChBackBtn" onclick="closePublicChallenges()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>دخول الموظفين</span>
+        </button>
+      </div>
+
+      <div class="pub-ch-hero-body">
+        <div class="pub-ch-eyebrow">بوابة رسمية موحّدة · بدون تسجيل دخول</div>
         <h1>بوابة تحديات الجهات الحكومية</h1>
-        <p>إدارة العلاقات الحكومية · مجموعة بحرة للكهرباء</p>
+        <p>منصة مخصصة لمدراء الإدارات والشركات التابعة لمجموعة بحرة للكهرباء لرفع التحديات والمعوقات مع الجهات الحكومية ومتابعة معالجتها بشفافية كاملة.</p>
+        <div class="pub-ch-pillars">
+          <div class="pub-ch-pillar">
+            <span class="p-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+            <span>رقم تسلسلي فوري للمتابعة</span>
+          </div>
+          <div class="pub-ch-pillar">
+            <span class="p-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+            <span>إشعارات بريدية تلقائية</span>
+          </div>
+          <div class="pub-ch-pillar">
+            <span class="p-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+            <span>سجل زمني موثّق لـ 6 مراحل</span>
+          </div>
+        </div>
       </div>
     </div>
-    <button type="button" class="btn btn-ghost" id="pubChBackBtn" onclick="closePublicChallenges()">🔐 دخول الموظفين</button>
   </div>
 
-  <div class="pub-ch-container">
-    <div class="pub-ch-tabs">
-      <button type="button" class="pub-ch-tab active" id="pubChTabSubmit" onclick="switchPublicChTab('submit')">📝 رفع تحدٍ جديد</button>
-      <button type="button" class="pub-ch-tab" id="pubChTabTrack" onclick="switchPublicChTab('track')">🔍 متابعة حالة تحدٍ برقم الطلب</button>
+  <!-- المحتوى الرئيسي المتداخل مع البانر -->
+  <div class="pub-ch-shell">
+    <!-- التبويبات العائمة -->
+    <div class="pub-ch-tabs-wrap">
+      <div class="pub-ch-tabs">
+        <button type="button" class="pub-ch-tab active" id="pubChTabSubmit" onclick="switchPublicChTab('submit')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>رفع تحدٍ جديد</span>
+        </button>
+        <button type="button" class="pub-ch-tab" id="pubChTabTrack" onclick="switchPublicChTab('track')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>متابعة حالة طلب</span>
+        </button>
+      </div>
     </div>
 
     <!-- تبويب رفع تحدٍ جديد -->
-    <div id="pubChSubmitPanel" class="pub-ch-card">
-      <div id="pubChFormWrap">
-        <h2 style="margin:0 0 6px;font-size:1.15rem">نموذج رفع تحدٍّ مع الجهات الحكومية</h2>
-        <p style="margin:0 0 18px;font-size:.86rem;color:var(--muted)">أدخل تفاصيل التحدي وسيتولى فريق العلاقات الحكومية دراسته ومتابعته وإشعارك بكل تحديث عبر البريد الإلكتروني.</p>
-        <form id="pubChForm" onsubmit="submitPublicChallenge(event)">
-          <div class="ch-form-grid">
-            <div class="field">
-              <label>1. الاسم <span style="color:#dc2626">*</span></label>
-              <input id="chName" required placeholder="الاسم الكامل">
+    <div id="pubChSubmitPanel" class="pub-ch-grid-layout">
+      <div class="pub-ch-card pub-ch-main-col">
+        <div id="pubChFormWrap">
+          <div class="pub-ch-card-head">
+            <div>
+              <h2>نموذج رفع تحدٍّ مع الجهات الحكومية</h2>
+              <p>يرجى استيفاء البيانات أدناه بدقة لتمكين فريق العلاقات الحكومية من دراسة التحدي ومباشرته فوراً.</p>
             </div>
-            <div class="field">
-              <label>البريد الإلكتروني (للإشعارات التلقائية) <span style="color:#dc2626">*</span></label>
-              <input id="chEmail" type="email" required placeholder="name@bahra-electric.com">
-            </div>
-            <div class="field">
-              <label>2. الشركة (اختياري)</label>
-              <select id="chCompany"><option value="">— اختر الشركة (اختياري) —</option></select>
-            </div>
-            <div class="field">
-              <label>3. القسم / الإدارة <span style="color:#dc2626">*</span></label>
-              <input id="chDept" required placeholder="مثال: العمليات، الصادرات، المشاريع...">
-            </div>
-            <div class="field">
-              <label>5. الجهة الحكومية المعنية (اختياري)</label>
-              <input id="chGovEntity" placeholder="مثال: هيئة الزكاة، الجمارك، وزارة الصناعة...">
-            </div>
-            <div class="field">
-              <label>8. الأولوية <span style="color:#dc2626">*</span></label>
-              <input type="hidden" id="chPriority" value="متوسط">
-              <div class="ch-prio-group">
-                <button type="button" class="ch-prio-btn" data-prio="عاجل" onclick="pickChPriority('عاجل',this)">🔴 عاجل</button>
-                <button type="button" class="ch-prio-btn active" data-prio="متوسط" onclick="pickChPriority('متوسط',this)">🟡 متوسط</button>
-                <button type="button" class="ch-prio-btn" data-prio="منخفض" onclick="pickChPriority('منخفض',this)">🟢 منخفض</button>
+            <span class="pub-ch-req-note"><span style="color:#dc2626">*</span> حقول إلزامية</span>
+          </div>
+
+          <form id="pubChForm" onsubmit="submitPublicChallenge(event)">
+            <!-- القسم 1: بيانات مقدم الطلب -->
+            <div class="pub-ch-sec">
+              <div class="pub-ch-sec-title">
+                <span class="pub-ch-sec-num">1</span>
+                <span>بيانات مقدم الطلب</span>
+              </div>
+              <div class="ch-form-grid">
+                <div class="field">
+                  <label>الاسم الكامل <span class="req">*</span></label>
+                  <input id="chName" required placeholder="أدخل اسمك الكامل">
+                </div>
+                <div class="field">
+                  <label>البريد الإلكتروني (للإشعارات التلقائية) <span class="req">*</span></label>
+                  <input id="chEmail" type="email" required placeholder="name@bahra-electric.com">
+                </div>
+                <div class="field">
+                  <label>الشركة <span class="opt">(اختياري)</span></label>
+                  <select id="chCompany"><option value="">— اختر الشركة —</option></select>
+                </div>
+                <div class="field">
+                  <label>القسم / الإدارة <span class="req">*</span></label>
+                  <input id="chDept" required placeholder="مثال: العمليات، الصادرات، المشاريع...">
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="field" style="margin-top:12px">
-            <label>4. وصف التحدي <span style="color:#dc2626">*</span></label>
-            <textarea id="chDesc" rows="3" required placeholder="اشرح التحدي أو العقبة التي تواجهكم بشكل واضح..."></textarea>
-          </div>
-          <div class="field">
-            <label>6. الدعم المطلوب <span style="color:#dc2626">*</span></label>
-            <textarea id="chSupport" rows="3" required placeholder="ما الدعم أو التدخل المطلوب من إدارة العلاقات الحكومية؟"></textarea>
-          </div>
-          <div class="field">
-            <label>7. تأثير التحدي على الأعمال (اختياري)</label>
-            <textarea id="chImpact" rows="2" placeholder="أثر التحدي على سير العمل، المشاريع، أو الشحنات..."></textarea>
-          </div>
-          <div class="field">
-            <label>9. الإجراءات المتخذة حتى الآن، وآخر مستجدات التواصل مع الجهة الحكومية (اختياري)</label>
-            <textarea id="chActions" rows="2" placeholder="اذكر أي مخاطبات أو تواصل سابق مع الجهة..."></textarea>
-          </div>
+            <!-- القسم 2: تفاصيل التحدي والجهة الحكومية -->
+            <div class="pub-ch-sec">
+              <div class="pub-ch-sec-title">
+                <span class="pub-ch-sec-num">2</span>
+                <span>تفاصيل التحدي والأولوية</span>
+              </div>
+              <div class="ch-form-grid">
+                <div class="field">
+                  <label>الجهة الحكومية المعنية <span class="opt">(اختياري)</span></label>
+                  <input id="chGovEntity" placeholder="مثال: هيئة الزكاة، الجمارك، وزارة الصناعة...">
+                </div>
+                <div class="field">
+                  <label>الأولوية <span class="req">*</span></label>
+                  <input type="hidden" id="chPriority" value="متوسط">
+                  <div class="ch-prio-group">
+                    <button type="button" class="ch-prio-btn" data-prio="عاجل" onclick="pickChPriority('عاجل',this)"><i class="ch-dot dot-red"></i>عاجل</button>
+                    <button type="button" class="ch-prio-btn active" data-prio="متوسط" onclick="pickChPriority('متوسط',this)"><i class="ch-dot dot-amber"></i>متوسط</button>
+                    <button type="button" class="ch-prio-btn" data-prio="منخفض" onclick="pickChPriority('منخفض',this)"><i class="ch-dot dot-green"></i>منخفض</button>
+                  </div>
+                </div>
+              </div>
 
-          <div style="margin-top:18px;display:flex;justify-content:flex-end">
-            <button type="submit" class="btn btn-primary" id="chSubmitBtn" style="padding:12px 28px;font-size:.95rem">إرسال التحدي ←</button>
+              <div class="field" style="margin-top:14px">
+                <label>وصف التحدي <span class="req">*</span></label>
+                <textarea id="chDesc" rows="3" required placeholder="اشرح التحدي أو العقبة التي تواجهكم بوضوح..."></textarea>
+              </div>
+              <div class="field">
+                <label>الدعم المطلوب <span class="req">*</span></label>
+                <textarea id="chSupport" rows="3" required placeholder="حدد الدعم أو التدخل المطلوب من إدارة العلاقات الحكومية..."></textarea>
+              </div>
+            </div>
+
+            <!-- القسم 3: الأثر والمستجدات -->
+            <div class="pub-ch-sec pub-ch-sec-last">
+              <div class="pub-ch-sec-title">
+                <span class="pub-ch-sec-num">3</span>
+                <span>الأثر والمستجدات السابقة <span class="opt">(اختياري)</span></span>
+              </div>
+              <div class="field">
+                <label>تأثير التحدي على الأعمال</label>
+                <textarea id="chImpact" rows="2" placeholder="أثر التحدي على سير العمل، المشاريع، أو التوريد..."></textarea>
+              </div>
+              <div class="field">
+                <label>الإجراءات المتخذة حتى الآن، وآخر مستجدات التواصل مع الجهة الحكومية</label>
+                <textarea id="chActions" rows="2" placeholder="اذكر أي مخاطبات أو تواصل سابق تم مع الجهة..."></textarea>
+              </div>
+            </div>
+
+            <div class="pub-ch-submit-bar">
+              <span class="pub-ch-submit-hint">سيصلك إشعار فوري بالرقم التسلسلي على بريدك الإلكتروني عند الإرسال.</span>
+              <button type="submit" class="pub-ch-submit-btn" id="chSubmitBtn">إرسال التحدي ←</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- رسالة تأكيد الإرسال -->
+        <div id="pubChSuccessWrap" class="pub-ch-success" style="display:none">
+          <div class="pub-ch-success-ring">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
-        </form>
+          <h2>تم استلام التحدي بنجاح</h2>
+          <p class="pub-ch-success-msg">شكرًا لمشاركتكم. تم استلام التحدي بنجاح. يمكنكم إرسال تحدٍ آخر عبر النموذج</p>
+          <div class="pub-ch-ref-box">
+            <span>رقم الطلب التسلسلي</span>
+            <strong id="pubChCreatedRef">GOV-2026-0001</strong>
+            <button type="button" class="pub-ch-copy-btn" onclick="copyCreatedChallengeRef()">نسخ الرقم</button>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button type="button" class="pub-ch-submit-btn" onclick="trackJustCreatedChallenge()">متابعة حالة الطلب</button>
+            <button type="button" class="btn btn-ghost" onclick="resetPublicChallengeForm()">إرسال تحدٍ آخر</button>
+          </div>
+        </div>
       </div>
 
-      <!-- رسالة تأكيد الإرسال -->
-      <div id="pubChSuccessWrap" class="pub-ch-success" style="display:none">
-        <div class="pub-ch-success-ic">✅</div>
-        <h2>تم استلام التحدي بنجاح</h2>
-        <p class="pub-ch-success-msg">شكرًا لمشاركتكم. تم استلام التحدي بنجاح. يمكنكم إرسال تحدٍ آخر عبر النموذج</p>
-        <div class="pub-ch-ref-box">
-          <span>رقم الطلب التسلسلي:</span>
-          <strong id="pubChCreatedRef">GOV-2026-0001</strong>
-          <button type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:.8rem" onclick="copyCreatedChallengeRef()">📋 نسخ</button>
+      <!-- العمود الجانبي الرسمي: مراحل معالجة الطلب -->
+      <aside class="pub-ch-side-col">
+        <div class="pub-ch-side-card">
+          <h3>مراحل معالجة الطلب</h3>
+          <p class="pub-ch-side-sub">يمر كل تحدٍ بست مراحل موثّقة مع إشعارك تلقائياً عند كل انتقال:</p>
+          <ol class="pub-ch-roadmap">
+            <li><span class="rm-n">1</span><div><strong>إنشاء الطلب</strong><small>تسجيل التحدي وإصدار رقم تسلسلي GOV</small></div></li>
+            <li><span class="rm-n">2</span><div><strong>تأكيد الاستلام</strong><small>إرسال إشعار فوري لصاحب الطلب</small></div></li>
+            <li><span class="rm-n">3</span><div><strong>العمل على الطلب</strong><small>دراسة التحدي وتحديد الإجراءات المطلوبة</small></div></li>
+            <li><span class="rm-n">4</span><div><strong>الرفع للجهة المختصة</strong><small>توثيق تاريخ الرفع والجهة المعنية</small></div></li>
+            <li><span class="rm-n">5</span><div><strong>معالجة الطلب</strong><small>متابعة المستجدات مع الجهة الحكومية</small></div></li>
+            <li><span class="rm-n">6</span><div><strong>إغلاق الطلب</strong><small>توثيق النتيجة النهائية وتاريخ الإغلاق</small></div></li>
+          </ol>
         </div>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <button type="button" class="btn btn-primary" onclick="trackJustCreatedChallenge()">🔍 متابعة حالة الطلب</button>
-          <button type="button" class="btn btn-ghost" onclick="resetPublicChallengeForm()">➕ إرسال تحدٍ آخر</button>
+
+        <div class="pub-ch-side-card pub-ch-side-track">
+          <h3>لديك رقم طلب مسبق؟</h3>
+          <p class="pub-ch-side-sub">تابع حالة طلبك والسجل الزمني للتحديثات مباشرة باستخدام الرقم التسلسلي.</p>
+          <button type="button" class="pub-ch-side-btn" onclick="switchPublicChTab('track')">الانتقال لمتابعة طلب ←</button>
         </div>
-      </div>
+      </aside>
     </div>
 
     <!-- تبويب متابعة حالة تحدٍ -->
-    <div id="pubChTrackPanel" class="pub-ch-card" style="display:none">
-      <h2 style="margin:0 0 6px;font-size:1.15rem">متابعة حالة الطلب</h2>
-      <p style="margin:0 0 16px;font-size:.86rem;color:var(--muted)">أدخل الرقم التسلسلي للطلب (مثل <span style="font-family:monospace">GOV-2026-0001</span>) للاطلاع على المرحلة الحالية والسجل الزمني للتحديثات.</p>
-      <form onsubmit="trackPublicChallenge(event)" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
-        <input id="pubChTrackInput" placeholder="أدخل رقم الطلب مثل GOV-2026-0001" style="flex:1;min-width:220px;padding:11px 14px;border-radius:10px;border:1.5px solid var(--border,#cbd5e1);font-family:monospace;font-size:.95rem">
-        <button type="submit" class="btn btn-primary" style="padding:11px 22px">🔍 بحث ومتابعة</button>
+    <div id="pubChTrackPanel" class="pub-ch-card" style="display:none;max-width:860px;margin:0 auto">
+      <div class="pub-ch-card-head">
+        <div>
+          <h2>متابعة حالة الطلب برقم المتابعة</h2>
+          <p>أدخل الرقم التسلسلي الصادر عند التسجيل (مثل <span style="font-family:monospace;font-weight:700">GOV-2026-0001</span>) لاستعراض المرحلة الحالية والسجل الزمني الكامل.</p>
+        </div>
+      </div>
+      <form onsubmit="trackPublicChallenge(event)" class="pub-ch-track-form">
+        <input id="pubChTrackInput" placeholder="مثال: GOV-2026-0001">
+        <button type="submit" class="pub-ch-submit-btn">بحث ومتابعة</button>
       </form>
       <div id="pubChTrackResult"></div>
     </div>
+
+    <div class="pub-ch-footer">© مجموعة بحرة للكهرباء · إدارة العلاقات الحكومية</div>
   </div>
 </div>
 
