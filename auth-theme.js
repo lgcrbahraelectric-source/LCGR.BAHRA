@@ -8,6 +8,7 @@ function init(){
   document.getElementById("hdrSaudi").src=SAUDI_LOGO;
   document.getElementById("heroLogo").src=LOGO;
   document.getElementById("heroSaudi").src=SAUDI_LOGO;
+  const fl1=document.getElementById("footerLogo1"); if(fl1) fl1.src=LOGO;
   // تنظيف: حذف أي كلمة مرور محفوظة من إصدارات سابقة
   delLS("ed_authpass");
   // الثيم المحفوظ

@@ -87,7 +87,7 @@ function openPublicChallenges(tab){
 
   const loginScr = document.getElementById("loginScreen");
   if(loginScr) loginScr.style.display = "none";
-  scr.style.display = "block";
+  scr.style.display = "flex";
   window.scrollTo(0, 0);
 
   if(location.hash !== "#challenges"){
@@ -131,7 +131,7 @@ function switchPublicChTab(tab){
   const btnTrk   = document.getElementById("pubChTabTrack");
   if(!subPanel || !trkPanel) return;
   const isTrack = tab === "track";
-  subPanel.style.display = isTrack ? "none" : "block";
+  subPanel.style.display = isTrack ? "none" : "";
   trkPanel.style.display = isTrack ? "block" : "none";
   if(btnSub) btnSub.classList.toggle("active", !isTrack);
   if(btnTrk) btnTrk.classList.toggle("active", isTrack);
