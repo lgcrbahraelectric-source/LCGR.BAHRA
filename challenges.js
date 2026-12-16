@@ -20,6 +20,43 @@ const CH_STATE = {
   selectedPriority: "متوسط"
 };
 
+
+function chApiUrl(){
+  return (typeof CHALLENGES_API !== "undefined" && CHALLENGES_API) ? CHALLENGES_API : (typeof SHEET_API !== "undefined" ? SHEET_API : "");
+}
+function chJsonp(action, payload, cb, timeoutMs){
+  const url = chApiUrl();
+  if(!url || url.includes("PUT_YOUR")){ if(cb) cb({ok:false, offline:true}); return; }
+  const fn = "chcb_" + Date.now() + "_" + Math.floor(Math.random()*1e6);
+  let done = false, timer = null;
+  const s = document.createElement("script");
+  const finish = (res) => {
+    if(done) return; done = true;
+    clearTimeout(timer);
+    window[fn] = function(){ try{ delete window[fn]; }catch(e){} };
+    s.remove();
+    if(cb) try{ cb(res); }catch(e){ console.error(e); }
+  };
+  window[fn] = finish;
+  const params = new URLSearchParams({ action, callback: fn, payload: JSON.stringify(payload || {}) });
+  s.src = url + "?" + params.toString();
+  s.onerror = () => finish({ok:false, error:"تعذّر الاتصال بخادم التحديات"});
+  timer = setTimeout(() => finish({ok:false, error:"انتهت مهلة الاتصال"}), timeoutMs || 30000);
+  document.body.appendChild(s);
+}
+function chPostJSON(action, payload, cb){
+  const url = chApiUrl();
+  if(!url || url.includes("PUT_YOUR")){ if(cb) cb({ok:false, offline:true}); return; }
+  fetch(url, {
+    method: "POST",
+    headers: {"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify(Object.assign({action: action}, payload || {}))
+  })
+  .then(r => r.json())
+  .then(res => { if(cb) cb(res); })
+  .catch(() => chJsonp(action, payload, cb));
+}
+
 function chStageInfo(id){
   return CH_STAGES.find(s => s.id === id) || CH_STAGES[1];
 }
@@ -211,7 +248,7 @@ function submitPublicChallenge(ev){
     return;
   }
 
-  postJSON("addChallenge", payload, (res) => {
+  chPostJSON("addChallenge", payload, (res) => {
     if(res && res.ok && res.refNo){
       finishSuccess(res.refNo, res.item);
       toast("تم تسجيل التحدي بنجاح وإرسال إشعار الاستلام", "ok");
@@ -315,7 +352,7 @@ function trackPublicChallenge(ev){
     return;
   }
 
-  jsonp("trackChallenge", { refNo }, (res) => {
+  chJsonp("trackChallenge", { refNo }, (res) => {
     if(res && res.ok && res.item){
       renderFound(res.item);
     } else {
@@ -374,7 +411,7 @@ function loadChallenges(force){
     return;
   }
   CH_STATE.loading = true;
-  jsonp("listChallenges", {}, (res) => {
+  chJsonp("listChallenges", {}, (res) => {
     CH_STATE.loading = false;
     CH_STATE.loaded = true;
     if(res && res.ok && Array.isArray(res.items)){
@@ -652,7 +689,7 @@ function saveChallengeUpdate(){
     return;
   }
 
-  postJSON("updateChallengeStatus", payload, (res) => {
+  chPostJSON("updateChallengeStatus", payload, (res) => {
     if(btn){ btn.disabled = false; btn.textContent = "💾 حفظ التحديث"; }
     if(res && res.ok && res.item){
       applyLocal(res.item);

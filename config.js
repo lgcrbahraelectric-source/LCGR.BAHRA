@@ -4,7 +4,9 @@
 
 /* ===== إعدادات ربط Google Sheets ===== */
 // ضع هنا رابط الـ Web App بعد نشر Apps Script (انظر التعليمات)
-const SHEET_API = "https://script.google.com/macros/s/AKfycbx6pKCYP_bVNccT9QIuZg087sBFQ6DL8wvcp854JXdsOZhaBrggWAT6wymGXR6Wn9Qw2g/exec";
+const SHEET_API = "https://script.google.com/macros/s/AKfycbwRcuFiQfWhOUssJbvgeKrC2bHRGGU_e2lJu1xx3pHSQXua_GFAlHMKBYipXMulfE2-8g/exec";
+// رابط Apps Script المستقل لبوابة تحديات الجهات الحكومية
+const CHALLENGES_API = "https://script.google.com/macros/s/AKfycbx6pKCYP_bVNccT9QIuZg087sBFQ6DL8wvcp854JXdsOZhaBrggWAT6wymGXR6Wn9Qw2g/exec";
 // إعدادات Cloudinary لرفع الملفات
 const CLOUDINARY_CLOUD = "k0azlosx";
 const CLOUDINARY_PRESET = "bahra_incentives";
